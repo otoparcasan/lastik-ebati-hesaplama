@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lastik Ebatı Hesaplama ve Karşılaştırma</title>
+<meta name="description" content="İki lastik ölçüsünün çapını, yanak yüksekliğini ve hız göstergesine etkisini karşılaştırın.">
+<link rel="canonical" href="https://otoparcasan.github.io/lastik-ebati-hesaplama/">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+
+<h1>Lastik ebatı karşılaştırma</h1>
+<form id="form">
+<label>Mevcut lastik<input id="eski" value="205/55 R16" autocomplete="off"></label>
+<label>Yeni lastik<input id="yeni" value="225/45 R17" autocomplete="off"></label>
+<button>Karşılaştır</button>
+</form>
+<div id="sonuc" aria-live="polite"></div>
+<h2>Lastik ölçüsü nasıl okunur?</h2>
+<p>205/55 R16 ölçüsünde 205 milimetre cinsinden genişlik, 55 yanak yüksekliğinin genişliğe yüzdesi, 16 ise inç cinsinden jant çapıdır.</p>
+<p>Toplam çap farkının yaklaşık yüzde 3 içinde kalması yaygın bir pratik kuraldır, tek başına uygunluk anlamına gelmez. Ruhsatınızda ve araç üreticisinin belgelerinde onaylı ölçüleri, yük ve hız endeksini kontrol edin.</p>
+<footer>
+<p>Bu ücretsiz aracı <a href="https://otoparcasan.com/">Otoparçasan</a> hazırladı. Aracınıza uygun parçalar için <a href="https://otoparcasan.com/oto-yedek-parca">oto yedek parça</a> sayfasına bakın. <a href="https://github.com/otoparcasan/lastik-ebati-hesaplama">Kaynak kod</a> (MIT).</p>
+<p>Diğer araçlar: <a href="https://otoparcasan.github.io/yakit-maliyeti-hesaplama/">Yakıt maliyeti hesaplama</a> · <a href="https://otoparcasan.github.io/ikaz-lambalari/">Gösterge ikaz lambaları</a></p>
+</footer>
+</main>
+<script type="module">
+import { lastikKarsilastir } from './hesap.js';
+const $ = (id) => document.getElementById(id);
+const s = (n, b) => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + b;
+const hesapla = () => {
+  const r = lastikKarsilastir($('eski').value, $('yeni').value);
+  if (!r) { $('sonuc').textContent = 'Ölçüyü 205/55 R16 biçiminde yazın.'; return; }
+  const satir = (a, x, y) => `<tr><th>${a}</th><td>${x}</td><td>${y}</td></tr>`;
+  $('sonuc').innerHTML = '<table>' + satir('', 'Mevcut', 'Yeni')
+    + satir('Toplam çap', s(r.eski.cap, ' mm'), s(r.yeni.cap, ' mm'))
+    + satir('Yanak yüksekliği', s(r.eski.yanak, ' mm'), s(r.yeni.yanak, ' mm'))
+    + satir('Genişlik', s(r.eski.genislik, ' mm'), s(r.yeni.genislik, ' mm')) + '</table>'
+    + `<p><strong>Çap farkı: yüzde ${s(r.fark, '')}</strong>. Gösterge 100 km/s iken gerçek hız yaklaşık ${s(r.gercekHiz, ' km/s')} olur. Yerden yükseklik farkı ${s(r.yukseklikFarki, ' mm')}.</p>`
+    + (Math.abs(r.fark) > 3 ? '<p><strong>Fark yüzde 3 sınırını aşıyor, bu ölçü önerilmez.</strong></p>' : '');
+};
+$('form').addEventListener('submit', (e) => { e.preventDefault(); hesapla(); });
+hesapla();
+</script>
+</body>
+</html>
